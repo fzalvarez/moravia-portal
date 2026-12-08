@@ -6,6 +6,7 @@ export interface DepartamentoApi {
   id: string;
   codigo: string;
   piso: number | null;
+  torre_id: string | null;
   activo: boolean;
 }
 

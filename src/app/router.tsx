@@ -19,9 +19,12 @@ export const router = createBrowserRouter([
           { index: true, lazy: pagina(() => import("@/features/cuenta/pages/InicioPage")) },
           { path: "liquidaciones", lazy: pagina(() => import("@/features/liquidaciones/pages/LiquidacionesPage")) },
           { path: "liquidaciones/:id", lazy: pagina(() => import("@/features/liquidaciones/pages/LiquidacionPage")) },
-          { path: "movimientos", lazy: pagina(() => import("@/features/cuenta/pages/MovimientosPage")) },
+          { path: "pagos", lazy: pagina(() => import("@/features/cuenta/pages/PagosPage")) },
+          // Dirección anterior: puede estar guardada como favorito.
+          { path: "movimientos", element: <Navigate to="/pagos?ver=todo" replace /> },
           { path: "avisos", lazy: pagina(() => import("@/features/avisos/pages/AvisosPage")) },
           { path: "avisos/:id", lazy: pagina(() => import("@/features/avisos/pages/AvisoPage")) },
+          { path: "mi-departamento", lazy: pagina(() => import("@/features/departamento/pages/MiDepartamentoPage")) },
         ],
       },
     ],

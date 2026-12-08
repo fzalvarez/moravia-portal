@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { BellIcon, FileTextIcon, HomeIcon, ListIcon, LogOutIcon } from "lucide-react";
+import { BellIcon, Building2Icon, FileTextIcon, HomeIcon, WalletIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/features/auth/store/auth.store";
-import { logout } from "@/features/auth/services/logout.service";
 import { useAvisosStore } from "@/features/avisos/store/avisos.store";
 import { getDepartamento } from "@/features/cuenta/services/getDepartamento.service";
 import { useCarga } from "@/shared/hooks/useCarga";
@@ -11,8 +10,9 @@ import { useCarga } from "@/shared/hooks/useCarga";
 const SECCIONES = [
   { to: "/", etiqueta: "Inicio", icono: HomeIcon, fin: true },
   { to: "/liquidaciones", etiqueta: "Cuotas", icono: FileTextIcon, fin: false },
-  { to: "/movimientos", etiqueta: "Movimientos", icono: ListIcon, fin: false },
+  { to: "/pagos", etiqueta: "Pagos", icono: WalletIcon, fin: false },
   { to: "/avisos", etiqueta: "Avisos", icono: BellIcon, fin: false },
+  { to: "/mi-departamento", etiqueta: "Mi depto", icono: Building2Icon, fin: false },
 ];
 
 export default function PortalLayout() {
@@ -29,21 +29,13 @@ export default function PortalLayout() {
   return (
     <div className="min-h-dvh bg-[#f8f9fe] pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-gray-100 pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-2xl items-center px-4">
           <div className="leading-tight">
             <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">Moravia</p>
             <p className="text-sm font-semibold text-gray-900">
               {departamento ? `Departamento ${departamento.codigo}` : usuario?.nombre_usuario}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-gray-600 hover:bg-gray-100"
-          >
-            <LogOutIcon className="size-4" />
-            Salir
-          </button>
         </div>
       </header>
 
@@ -55,7 +47,7 @@ export default function PortalLayout() {
         aria-label="Secciones"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-gray-100 bg-white pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="mx-auto grid max-w-2xl grid-cols-4">
+        <ul className="mx-auto grid max-w-2xl grid-cols-5">
           {SECCIONES.map(({ to, etiqueta, icono: Icono, fin }) => (
             <li key={to}>
               <NavLink

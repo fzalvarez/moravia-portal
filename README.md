@@ -6,12 +6,17 @@ cuenta del departamento (una por departamento, compartida por sus ocupantes) con
 - **Inicio**: saldo pendiente hoy y el detalle del mes (deuda anterior, cuota, multas,
   ajustes, pagos y fecha de vencimiento).
 - **Cuotas**: liquidación de cada mes con el detalle por concepto.
-- **Movimientos**: historial con el saldo después de cada movimiento.
+- **Pagos**: tres vistas. *Mis pagos* (con referencia y anulaciones), *Multas y ajustes*
+  (con la política de multas vigente) y *Todo* (historial con el saldo después de cada
+  movimiento).
 - **Avisos**: comunicados de la administración, con la marca de leído.
+- **Mi depto**: torre, piso, estacionamientos y depósitos; personas del departamento (sin
+  documento ni contacto, D-068); y la cuenta, con el cierre de sesión.
 - **Activar cuenta**: con el código que entrega la administración.
 
 Solo consulta: los pagos los registra la administración. Especificación:
-`moravia-backend/specs/002-portal-propietarios`. Avisos: `specs/003-avisos` (D-060).
+`moravia-backend/specs/002-portal-propietarios`. Avisos: `specs/003-avisos` (D-060). Pagos y
+Mi depto: `specs/007-portal-mi-departamento`.
 
 ## Estado
 

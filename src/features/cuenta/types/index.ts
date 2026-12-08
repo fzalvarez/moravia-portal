@@ -53,3 +53,36 @@ export interface EstadoCuentaReporteApi {
   historial: LineaHistorialApi[];
 }
 
+export interface PagoApi {
+  id: string;
+  fecha: string;
+  importe: string;
+  referencia: string | null;
+  anulado: boolean;
+  motivo_anulacion: string | null;
+  /** Instante en que la administración lo registró. */
+  creado_en: string;
+}
+
+export interface MultaApi {
+  id: string;
+  fecha: string;
+  /** Fin del plazo de gracia que se incumplió. */
+  vencimiento: string;
+  importe: string;
+  deuda_vencida: string;
+}
+
+export interface AjusteApi {
+  id: string;
+  fecha: string;
+  /** Positivo aumenta la deuda; negativo la reduce. */
+  importe: string;
+  motivo: string;
+}
+
+export interface PoliticaMultaApi {
+  activa: boolean;
+  dias_gracia: number;
+  importe: string;
+}
