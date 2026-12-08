@@ -15,8 +15,8 @@ Solo consulta: los pagos los registra la administración. Especificación:
 
 ## Estado
 
-En desarrollo local. **No está desplegado** y no hay base de datos de condominio: para
-probarlo se usa el backend en local.
+En desarrollo local. **El portal no está desplegado**: para probarlo se usa el backend en
+local.
 
 ## Desarrollo
 
@@ -41,8 +41,12 @@ con `pnpm dev`.
   respuestas de la API. Al haber una versión nueva, el usuario decide cuándo actualizar.
 - Para desplegarlo, la API debe quedar en el mismo sitio que el portal, para que funcione
   la cookie de refresco.
-- La app móvil nativa (por ejemplo, empaquetando esta PWA con Capacitor) se especificará
-  aparte si hace falta. Exigiría revisar en el backend cómo se renueva la sesión.
+- `VITE_API_URL` (ver `.env.example`) es el origen de la API; vacío en desarrollo. Cada
+  condominio es una instancia con su API (`<slug>-api.odyssoft.com`) y el valor se fija al
+  compilar: un build del portal por instancia. El origen del portal debe figurar en
+  `CORS_ORIGINS_RAW` de esa instancia, sin `*`.
+- Las apps móviles serán nativas (Kotlin + Jetpack Compose y Swift + SwiftUI, D-066), con
+  su propia especificación. Exigirán revisar en el backend cómo se renueva la sesión.
 
 ## Spec Kit
 
