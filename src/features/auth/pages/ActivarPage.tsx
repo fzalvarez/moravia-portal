@@ -5,20 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Campo } from "@/shared/components/Campo";
 import { activarSchema, type ActivarSchema } from "../validation/activar.schema";
 import { activarCuenta } from "../services/activar.service";
 import { Marca } from "../components/Marca";
-
-function Campo({ id, etiqueta, error, children }: { id: string; etiqueta: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{etiqueta}</Label>
-      {children}
-      {error && <p className="text-[13px] text-error-600">{error}</p>}
-    </div>
-  );
-}
 
 export default function ActivarPage() {
   const navigate = useNavigate();

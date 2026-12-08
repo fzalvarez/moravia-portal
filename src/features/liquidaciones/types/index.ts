@@ -18,6 +18,15 @@ export interface LiquidacionApi {
   motivo_anulacion: string | null;
 }
 
+export interface CalculoApi {
+  metodo: string;
+  base: string | null;
+  porcentaje?: string;
+  consumo?: string;
+  tarifa?: string;
+  importe_fijo?: string;
+}
+
 export interface DetalleLiquidacionApi {
   concepto_id: string;
   concepto_codigo: string;
@@ -25,6 +34,7 @@ export interface DetalleLiquidacionApi {
   metodo: string;
   importe_calculado: string;
   importe: string;
+  calculo: CalculoApi;
 }
 
 export interface LiquidacionDetalleApi extends LiquidacionApi {

@@ -1,5 +1,6 @@
 import { LogOutIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CambiarPassword } from "@/features/auth/components/CambiarPassword";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { logout } from "@/features/auth/services/logout.service";
 import { Tarjeta } from "@/shared/components/Tarjeta";
@@ -20,10 +21,11 @@ export default function MiDepartamentoPage() {
           <p className="text-sm text-gray-500">Usuario</p>
           <p className="break-words text-sm font-medium text-gray-900">{usuario?.nombre_usuario}</p>
           <p className="mt-3 text-[13px] leading-relaxed text-gray-600">
-            Es la cuenta de su departamento y la comparten sus ocupantes. Si olvidó la contraseña o necesita
-            cambiarla, pida un código nuevo a la administración.
+            Es la cuenta de su departamento y la comparten sus ocupantes. Si olvidó la contraseña, pida un código
+            nuevo a la administración.
           </p>
-          <Button variant="outline" className="mt-4 h-11 w-full" onClick={logout}>
+          <CambiarPassword usuario={usuario?.nombre_usuario ?? ""} />
+          <Button variant="outline" className="mt-2 h-11 w-full" onClick={logout}>
             <LogOutIcon className="size-4" />
             Cerrar sesión
           </Button>

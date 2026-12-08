@@ -5,6 +5,7 @@ import { Cargando, ErrorCarga } from "@/shared/components/Estado";
 import { Importe } from "@/shared/components/Importe";
 import { formatFecha } from "@/shared/lib/formato";
 import { getLiquidacion } from "../services/liquidaciones.service";
+import { criterio } from "../utils/criterio";
 import { nombreLiquidacion } from "../utils/nombre";
 
 export default function LiquidacionPage() {
@@ -39,9 +40,12 @@ export default function LiquidacionPage() {
       <section className="mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-theme-xs">
         <ul className="divide-y divide-gray-100">
           {l.detalles.map((d) => (
-            <li key={d.concepto_id} className="flex items-center justify-between py-2.5">
-              <span className="text-sm text-gray-700">{d.concepto_nombre}</span>
-              <Importe valor={d.importe} className="text-sm" />
+            <li key={d.concepto_id} className="flex items-start justify-between gap-3 py-2.5">
+              <div className="min-w-0">
+                <p className="text-sm text-gray-700">{d.concepto_nombre}</p>
+                <p className="text-xs leading-relaxed text-gray-500">{criterio(d.calculo)}</p>
+              </div>
+              <Importe valor={d.importe} className="shrink-0 text-sm" />
             </li>
           ))}
         </ul>
