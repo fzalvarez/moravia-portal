@@ -12,6 +12,8 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <ProtectedLayout />,
+    // Se muestra mientras cargan las pantallas de la primera ruta; evita el aviso de React Router.
+    hydrateFallbackElement: <p className="p-6 text-center text-sm text-slate-500">Cargando…</p>,
     children: [
       {
         element: <PortalLayout />,
