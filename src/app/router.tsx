@@ -8,12 +8,14 @@ const pagina = (cargar: () => Promise<{ default: React.ComponentType }>) => asyn
   Component: (await cargar()).default,
 });
 
+const cargando = <p className="p-6 text-center text-sm text-slate-500">Cargando…</p>;
+
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <ProtectedLayout />,
     // Se muestra mientras cargan las pantallas de la primera ruta; evita el aviso de React Router.
-    hydrateFallbackElement: <p className="p-6 text-center text-sm text-slate-500">Cargando…</p>,
+    hydrateFallbackElement: cargando,
     children: [
       {
         element: <PortalLayout />,
@@ -33,6 +35,7 @@ export const router = createBrowserRouter([
   },
   {
     element: <AuthLayout />,
+    hydrateFallbackElement: cargando,
     children: [
       { path: "/login", lazy: pagina(() => import("@/features/auth/pages/SignInPage")) },
       { path: "/activar", lazy: pagina(() => import("@/features/auth/pages/ActivarPage")) },
