@@ -4,6 +4,7 @@ import { BellIcon, FileTextIcon, HomeIcon, MoreHorizontalIcon, WalletIcon } from
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useAvisosStore } from "@/features/avisos/store/avisos.store";
+import { useComunicadosStore } from "@/features/comunicados/store/comunicados.store";
 import { getDepartamento } from "@/features/cuenta/services/getDepartamento.service";
 import { useSolicitudesStore } from "@/features/solicitudes/store/solicitudes.store";
 import { useCarga } from "@/shared/hooks/useCarga";
@@ -18,7 +19,7 @@ const SECCIONES = [
 ];
 
 // Secciones que se abren desde «Más»: mantienen esa entrada marcada.
-const RUTAS_DE_MAS = ["/mas", "/solicitudes", "/mi-departamento"];
+const RUTAS_DE_MAS = ["/mas", "/solicitudes", "/comunicados", "/mi-departamento"];
 
 const enSeccion = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
@@ -29,13 +30,19 @@ export default function PortalLayout() {
   const actualizarAvisos = useAvisosStore((s) => s.actualizar);
   const pendientesSolicitudes = useSolicitudesStore((s) => s.pendientes);
   const actualizarSolicitudes = useSolicitudesStore((s) => s.actualizar);
+  const nuevosComunicados = useComunicadosStore((s) => s.nuevos);
+  const actualizarComunicados = useComunicadosStore((s) => s.actualizar);
   const departamentoId = usuario?.departamento_id ?? "";
   const { datos: departamento } = useCarga(() => getDepartamento(departamentoId), [departamentoId]);
 
   useEffect(() => {
     actualizarAvisos();
     actualizarSolicitudes();
-  }, [actualizarAvisos, actualizarSolicitudes]);
+    actualizarComunicados();
+  }, [actualizarAvisos, actualizarSolicitudes, actualizarComunicados]);
+
+  // D-094: el indicador de «Más» suma las solicitudes con mensajes nuevos y los comunicados nuevos.
+  const pendientesMas = pendientesSolicitudes + nuevosComunicados;
 
   const masActivo = RUTAS_DE_MAS.some((base) => enSeccion(pathname, base));
 
@@ -85,12 +92,12 @@ export default function PortalLayout() {
                       {noLeidos}
                     </span>
                   )}
-                  {to === "/mas" && pendientesSolicitudes > 0 && (
+                  {to === "/mas" && pendientesMas > 0 && (
                     <span
-                      aria-label={`${pendientesSolicitudes} solicitudes con mensajes nuevos`}
+                      aria-label={`${pendientesMas} pendientes en Más`}
                       className="absolute top-2 left-1/2 ml-2 min-w-4 rounded-full bg-error-500 px-1 text-center text-[10px] leading-4 text-white"
                     >
-                      {pendientesSolicitudes}
+                      {pendientesMas}
                     </span>
                   )}
                 </NavLink>

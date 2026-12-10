@@ -8,12 +8,16 @@ type SelectorArchivosProps = {
   onCambiar: (archivos: File[]) => void;
   maximo: number;
   disabled?: boolean;
+  /** Tipos MIME admitidos. Por defecto, los adjuntos de solicitudes (PDF, JPEG y PNG). */
+  tipos?: readonly string[];
+  /** Texto de ayuda. Por defecto, el de los adjuntos de solicitudes. */
+  ayuda?: string;
 };
 
 /** Adjuntos de un mensaje: PDF, JPEG o PNG, hasta 10 MB cada uno. */
-export function SelectorArchivos({ archivos, onCambiar, maximo, disabled }: SelectorArchivosProps) {
+export function SelectorArchivos({ archivos, onCambiar, maximo, disabled, tipos, ayuda }: SelectorArchivosProps) {
   const input = useRef<HTMLInputElement>(null);
-  const error = errorArchivos(archivos, maximo);
+  const error = errorArchivos(archivos, maximo, tipos);
 
   const agregar = (lista: FileList | null) => {
     if (!lista) return;
@@ -41,7 +45,7 @@ export function SelectorArchivos({ archivos, onCambiar, maximo, disabled }: Sele
         ref={input}
         type="file"
         multiple
-        accept={TIPOS_ARCHIVO}
+        accept={tipos ? tipos.join(",") : TIPOS_ARCHIVO}
         className="hidden"
         onChange={(e) => agregar(e.target.files)}
       />
@@ -50,7 +54,7 @@ export function SelectorArchivos({ archivos, onCambiar, maximo, disabled }: Sele
         Adjuntar archivo
       </Button>
       <p className="text-[12px] text-gray-500">
-        PDF, JPEG o PNG, hasta 10 MB cada uno. Máximo {maximo} por mensaje.
+        {ayuda ?? `PDF, JPEG o PNG, hasta 10 MB cada uno. Máximo ${maximo} por mensaje.`}
       </p>
       {error && <p className="text-[13px] text-error-600">{error}</p>}
     </div>

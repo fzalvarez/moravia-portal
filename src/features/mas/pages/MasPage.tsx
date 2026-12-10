@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Building2Icon, ChevronRightIcon, MessageSquareIcon, type LucideIcon } from "lucide-react";
+import { Building2Icon, ChevronRightIcon, MegaphoneIcon, MessageSquareIcon, type LucideIcon } from "lucide-react";
+import { useComunicadosStore } from "@/features/comunicados/store/comunicados.store";
 import { useSolicitudesStore } from "@/features/solicitudes/store/solicitudes.store";
 
 type Modulo = {
@@ -17,6 +18,7 @@ type Modulo = {
  */
 export default function MasPage() {
   const pendientesSolicitudes = useSolicitudesStore((s) => s.pendientes);
+  const nuevosComunicados = useComunicadosStore((s) => s.nuevos);
 
   const modulos: Modulo[] = [
     {
@@ -25,6 +27,13 @@ export default function MasPage() {
       descripcion: "Reclamos y consultas a la administración",
       icono: MessageSquareIcon,
       pendientes: pendientesSolicitudes,
+    },
+    {
+      to: "/comunicados",
+      titulo: "Comunicados",
+      descripcion: "Publicaciones entre vecinos de su torre",
+      icono: MegaphoneIcon,
+      pendientes: nuevosComunicados,
     },
     { to: "/mi-departamento", titulo: "Mi depto", descripcion: "Propiedad, anexos y personas", icono: Building2Icon },
   ];
