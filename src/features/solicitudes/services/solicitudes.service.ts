@@ -2,6 +2,7 @@ import api from "@/shared/lib/axios";
 import { pedir } from "@/shared/lib/pedir";
 import type {
   AdjuntoApi,
+  ParametrosSolicitudesApi,
   ResumenSolicitudesApi,
   SolicitudDetalleApi,
   SolicitudResumenApi,
@@ -13,6 +14,10 @@ export const getSolicitudes = () =>
 
 export const getSolicitud = (id: string) =>
   pedir(async () => (await api.get<SolicitudDetalleApi>(`/solicitudes/${id}`)).data, "No se pudo cargar la solicitud.");
+
+/** Parámetros vigentes para el residente (TD-030): solo el límite de adjuntos por mensaje. */
+export const getParametrosSolicitudes = () =>
+  pedir(async () => (await api.get<ParametrosSolicitudesApi>("/solicitudes/parametros")).data, "No se pudo consultar el límite de adjuntos.");
 
 export const getResumenSolicitudes = () =>
   pedir(async () => (await api.get<ResumenSolicitudesApi>("/solicitudes/resumen")).data, "No se pudo consultar las solicitudes.");

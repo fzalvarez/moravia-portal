@@ -31,6 +31,7 @@ export const router = createBrowserRouter([
           { path: "solicitudes", lazy: pagina(() => import("@/features/solicitudes/pages/SolicitudesPage")) },
           { path: "solicitudes/nueva", lazy: pagina(() => import("@/features/solicitudes/pages/NuevaSolicitudPage")) },
           { path: "solicitudes/:id", lazy: pagina(() => import("@/features/solicitudes/pages/SolicitudPage")) },
+          { path: "mas", lazy: pagina(() => import("@/features/mas/pages/MasPage")) },
           { path: "mi-departamento", lazy: pagina(() => import("@/features/departamento/pages/MiDepartamentoPage")) },
         ],
       },

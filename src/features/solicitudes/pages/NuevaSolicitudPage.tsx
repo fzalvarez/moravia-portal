@@ -14,9 +14,9 @@ import { Textarea } from "@/shared/components/Textarea";
 import { errorArchivos } from "@/shared/lib/archivos";
 import { useCarga } from "@/shared/hooks/useCarga";
 import { SelectorRemitente } from "../components/SelectorRemitente";
-import { crearSolicitud } from "../services/solicitudes.service";
+import { crearSolicitud, getParametrosSolicitudes } from "../services/solicitudes.service";
 import { useSolicitudesStore } from "../store/solicitudes.store";
-import { CATEGORIAS, MAX_ADJUNTOS, MAX_ASUNTO, MAX_TEXTO, type Categoria } from "../types";
+import { CATEGORIAS, MAX_ASUNTO, MAX_TEXTO, type Categoria } from "../types";
 
 type Errores = Partial<Record<"asunto" | "descripcion" | "remitente", string>>;
 
@@ -25,6 +25,7 @@ export default function NuevaSolicitudPage() {
   const navigate = useNavigate();
   const departamentoId = useAuthStore((s) => s.usuario?.departamento_id) ?? "";
   const ocupantes = useCarga(() => getOcupantes(departamentoId), [departamentoId]);
+  const parametros = useCarga(getParametrosSolicitudes, []);
   const actualizarContador = useSolicitudesStore((s) => s.actualizar);
   const [clave] = useState(() => crypto.randomUUID());
 
@@ -45,12 +46,18 @@ export default function NuevaSolicitudPage() {
     </Link>
   );
 
-  if (ocupantes.cargando && !ocupantes.datos) return <>{volver}<Cargando /></>;
+  if ((ocupantes.cargando && !ocupantes.datos) || (parametros.cargando && !parametros.datos)) {
+    return <>{volver}<Cargando /></>;
+  }
   if (ocupantes.error || !ocupantes.datos) {
     return <>{volver}<ErrorCarga mensaje={ocupantes.error ?? "Sin datos."} onReintentar={ocupantes.recargar} /></>;
   }
+  if (parametros.error || !parametros.datos) {
+    return <>{volver}<ErrorCarga mensaje={parametros.error ?? "Sin datos."} onReintentar={parametros.recargar} /></>;
+  }
 
-  const adjuntosMal = errorArchivos(archivos, MAX_ADJUNTOS);
+  const maximoAdjuntos = parametros.datos.max_adjuntos_mensaje;
+  const adjuntosMal = errorArchivos(archivos, maximoAdjuntos);
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -126,7 +133,7 @@ export default function NuevaSolicitudPage() {
 
         <div className="space-y-1.5">
           <Label>Adjuntos</Label>
-          <SelectorArchivos archivos={archivos} onCambiar={setArchivos} maximo={MAX_ADJUNTOS} disabled={enviando} />
+          <SelectorArchivos archivos={archivos} onCambiar={setArchivos} maximo={maximoAdjuntos} disabled={enviando} />
         </div>
 
         <Button type="submit" className="w-full" loading={enviando} disabled={enviando || !!adjuntosMal || ocupantes.datos.length === 0}>

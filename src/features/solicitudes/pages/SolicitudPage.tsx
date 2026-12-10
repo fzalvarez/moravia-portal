@@ -3,20 +3,26 @@ import { Link, useParams } from "react-router-dom";
 import { ChevronLeftIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { getOcupantes } from "@/features/departamento/services/departamento.service";
 import { Cargando, ErrorCarga } from "@/shared/components/Estado";
 import { SelectorArchivos } from "@/shared/components/SelectorArchivos";
 import { Textarea } from "@/shared/components/Textarea";
-import { Label } from "@/components/ui/label";
 import { errorArchivos } from "@/shared/lib/archivos";
 import { useCarga } from "@/shared/hooks/useCarga";
 import { EstadoSolicitud } from "../components/EstadoSolicitud";
 import { Hilo } from "../components/Hilo";
 import { SelectorRemitente } from "../components/SelectorRemitente";
-import { cerrarSolicitud, getSolicitud, marcarLeida, responderSolicitud } from "../services/solicitudes.service";
+import {
+  cerrarSolicitud,
+  getParametrosSolicitudes,
+  getSolicitud,
+  marcarLeida,
+  responderSolicitud,
+} from "../services/solicitudes.service";
 import { useSolicitudesStore } from "../store/solicitudes.store";
-import { etiquetaCategoria, MAX_ADJUNTOS, MAX_TEXTO } from "../types";
+import { etiquetaCategoria, MAX_TEXTO } from "../types";
 import { fechaHoraLima } from "../utils/fecha";
 
 /** Hilo de una solicitud: lectura, respuesta con remitente, y cierre con confirmación. */
@@ -26,6 +32,7 @@ export default function SolicitudPage() {
   const actualizarContador = useSolicitudesStore((s) => s.actualizar);
   const { datos: solicitud, cargando, error, recargar } = useCarga(() => getSolicitud(id), [id]);
   const ocupantes = useCarga(() => getOcupantes(departamentoId), [departamentoId]);
+  const parametros = useCarga(getParametrosSolicitudes, []);
 
   const [clave, setClave] = useState(() => crypto.randomUUID());
   // Por defecto, la primera persona vigente (el propietario, si lo hay).
@@ -54,7 +61,8 @@ export default function SolicitudPage() {
   if (error || !solicitud) return <>{volver}<ErrorCarga mensaje={error ?? "Sin datos."} onReintentar={recargar} /></>;
 
   const cerrada = solicitud.estado === "cerrada";
-  const adjuntosMal = errorArchivos(archivos, MAX_ADJUNTOS);
+  const maximoAdjuntos = parametros.datos?.max_adjuntos_mensaje ?? 0;
+  const adjuntosMal = errorArchivos(archivos, maximoAdjuntos);
 
   const responder = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -148,9 +156,15 @@ export default function SolicitudPage() {
             </div>
             <div className="space-y-1.5">
               <Label>Adjuntos</Label>
-              <SelectorArchivos archivos={archivos} onCambiar={setArchivos} maximo={MAX_ADJUNTOS} disabled={enviando} />
+              {parametros.datos ? (
+                <SelectorArchivos archivos={archivos} onCambiar={setArchivos} maximo={maximoAdjuntos} disabled={enviando} />
+              ) : parametros.error ? (
+                <ErrorCarga compacto mensaje={parametros.error} onReintentar={parametros.recargar} />
+              ) : (
+                <Cargando compacto texto="Cargando el límite de adjuntos…" />
+              )}
             </div>
-            <Button type="submit" className="w-full" loading={enviando} disabled={enviando || !!adjuntosMal}>
+            <Button type="submit" className="w-full" loading={enviando} disabled={enviando || !parametros.datos || !!adjuntosMal}>
               Enviar respuesta
             </Button>
           </form>

@@ -43,6 +43,11 @@ export interface ResumenSolicitudesApi {
   pendientes_lectura: number;
 }
 
+export interface ParametrosSolicitudesApi {
+  /** Límite vigente, configurado por la administración. */
+  max_adjuntos_mensaje: number;
+}
+
 export const CATEGORIAS = [
   { valor: "reclamo", etiqueta: "Reclamo" },
   { valor: "solicitud", etiqueta: "Solicitud" },
@@ -62,9 +67,6 @@ const ETIQUETAS_ESTADO: Record<string, string> = {
 
 export const etiquetaCategoria = (valor: string) => CATEGORIAS.find((c) => c.valor === valor)?.etiqueta ?? valor;
 export const etiquetaEstado = (valor: string) => ETIQUETAS_ESTADO[valor] ?? valor;
-
-/** Límite de adjuntos por mensaje (valor por defecto). La cuenta de departamento no puede leer la configuración. */
-export const MAX_ADJUNTOS = 3;
 
 export const MAX_ASUNTO = 150;
 export const MAX_TEXTO = 2000;
