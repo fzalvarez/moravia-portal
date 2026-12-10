@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { BellIcon, Building2Icon, FileTextIcon, HomeIcon, WalletIcon } from "lucide-react";
+import { BellIcon, Building2Icon, FileTextIcon, HomeIcon, MessageSquareIcon, WalletIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useAvisosStore } from "@/features/avisos/store/avisos.store";
 import { getDepartamento } from "@/features/cuenta/services/getDepartamento.service";
+import { useSolicitudesStore } from "@/features/solicitudes/store/solicitudes.store";
 import { useCarga } from "@/shared/hooks/useCarga";
 
 const SECCIONES = [
@@ -12,6 +13,7 @@ const SECCIONES = [
   { to: "/liquidaciones", etiqueta: "Cuotas", icono: FileTextIcon, fin: false },
   { to: "/pagos", etiqueta: "Pagos", icono: WalletIcon, fin: false },
   { to: "/avisos", etiqueta: "Avisos", icono: BellIcon, fin: false },
+  { to: "/solicitudes", etiqueta: "Solicitudes", icono: MessageSquareIcon, fin: false },
   { to: "/mi-departamento", etiqueta: "Mi depto", icono: Building2Icon, fin: false },
 ];
 
@@ -19,12 +21,15 @@ export default function PortalLayout() {
   const usuario = useAuthStore((s) => s.usuario);
   const noLeidos = useAvisosStore((s) => s.noLeidos);
   const actualizarAvisos = useAvisosStore((s) => s.actualizar);
+  const pendientesSolicitudes = useSolicitudesStore((s) => s.pendientes);
+  const actualizarSolicitudes = useSolicitudesStore((s) => s.actualizar);
   const departamentoId = usuario?.departamento_id ?? "";
   const { datos: departamento } = useCarga(() => getDepartamento(departamentoId), [departamentoId]);
 
   useEffect(() => {
     actualizarAvisos();
-  }, [actualizarAvisos]);
+    actualizarSolicitudes();
+  }, [actualizarAvisos, actualizarSolicitudes]);
 
   return (
     <div className="min-h-dvh bg-[#f8f9fe] pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
@@ -47,7 +52,7 @@ export default function PortalLayout() {
         aria-label="Secciones"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-gray-100 bg-white pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="mx-auto grid max-w-2xl grid-cols-5">
+        <ul className="mx-auto grid max-w-2xl grid-cols-6">
           {SECCIONES.map(({ to, etiqueta, icono: Icono, fin }) => (
             <li key={to}>
               <NavLink
@@ -61,13 +66,21 @@ export default function PortalLayout() {
                 }
               >
                 <Icono className="size-5" />
-                {etiqueta}
+                <span className="max-w-full truncate">{etiqueta}</span>
                 {to === "/avisos" && noLeidos > 0 && (
                   <span
                     aria-label={`${noLeidos} sin leer`}
                     className="absolute top-2 left-1/2 ml-2 min-w-4 rounded-full bg-error-500 px-1 text-center text-[10px] leading-4 text-white"
                   >
                     {noLeidos}
+                  </span>
+                )}
+                {to === "/solicitudes" && pendientesSolicitudes > 0 && (
+                  <span
+                    aria-label={`${pendientesSolicitudes} con mensajes nuevos`}
+                    className="absolute top-2 left-1/2 ml-2 min-w-4 rounded-full bg-error-500 px-1 text-center text-[10px] leading-4 text-white"
+                  >
+                    {pendientesSolicitudes}
                   </span>
                 )}
               </NavLink>
