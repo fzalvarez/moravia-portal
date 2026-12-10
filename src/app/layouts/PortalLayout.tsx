@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useAvisosStore } from "@/features/avisos/store/avisos.store";
 import { useComunicadosStore } from "@/features/comunicados/store/comunicados.store";
+import { useReservasStore } from "@/features/reservas/store/reservas.store";
 import { getDepartamento } from "@/features/cuenta/services/getDepartamento.service";
 import { useSolicitudesStore } from "@/features/solicitudes/store/solicitudes.store";
 import { useCarga } from "@/shared/hooks/useCarga";
@@ -19,7 +20,7 @@ const SECCIONES = [
 ];
 
 // Secciones que se abren desde «Más»: mantienen esa entrada marcada.
-const RUTAS_DE_MAS = ["/mas", "/solicitudes", "/comunicados", "/mi-departamento"];
+const RUTAS_DE_MAS = ["/mas", "/solicitudes", "/comunicados", "/reservas", "/mi-departamento"];
 
 const enSeccion = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
@@ -32,6 +33,8 @@ export default function PortalLayout() {
   const actualizarSolicitudes = useSolicitudesStore((s) => s.actualizar);
   const nuevosComunicados = useComunicadosStore((s) => s.nuevos);
   const actualizarComunicados = useComunicadosStore((s) => s.actualizar);
+  const pendientesReservas = useReservasStore((s) => s.pendientes);
+  const actualizarReservas = useReservasStore((s) => s.actualizar);
   const departamentoId = usuario?.departamento_id ?? "";
   const { datos: departamento } = useCarga(() => getDepartamento(departamentoId), [departamentoId]);
 
@@ -39,10 +42,12 @@ export default function PortalLayout() {
     actualizarAvisos();
     actualizarSolicitudes();
     actualizarComunicados();
-  }, [actualizarAvisos, actualizarSolicitudes, actualizarComunicados]);
+    actualizarReservas();
+  }, [actualizarAvisos, actualizarSolicitudes, actualizarComunicados, actualizarReservas]);
 
-  // D-094: el indicador de «Más» suma las solicitudes con mensajes nuevos y los comunicados nuevos.
-  const pendientesMas = pendientesSolicitudes + nuevosComunicados;
+  // D-094: el indicador de «Más» suma las solicitudes con mensajes nuevos, los comunicados nuevos
+  // y las reservas con un cambio de la administración sin ver (spec 011, D-102).
+  const pendientesMas = pendientesSolicitudes + nuevosComunicados + pendientesReservas;
 
   const masActivo = RUTAS_DE_MAS.some((base) => enSeccion(pathname, base));
 
